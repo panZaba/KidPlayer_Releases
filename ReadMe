@@ -1,0 +1,87 @@
+# Kid Player
+
+Repo jest otwarte - Niestety do zainstalowania należy JEDNORAZOWO WYŁĄCZYĆ OCHRONĘ PLAY PROTECT
+Sklep Play -> Kliknąć swoją ikonkę profilową w górnym prawym rogu -> Play Protect -> ikona ustawień (górny prawy róg) -> Odznaczyć "Skanuj aplikacje za pomocą Play Protect" 
+
+Dlaczego? Aplikacja jest nakładką na ekran - mogłaby służyć do wyłudzania danych itp. 
+Po instalacji bezwzględnie ochronę należy znowu włączyć! 
+
+Domyślna sekwencja (stuknięcia w rogi ekranu odtwarzacza):
+`↖ ↖ ↘ ↘ ↗ ↗ ↙ ↙`  (dwa razy górny lewy, dwa razy dolny prawy, dwa razy górny prawy, dwa razy dolny lewy)
+
+wyjście z aplikacji:
+- `↖ ↖ ↘ ↘ ↗ ↗ ↙ ↙`
+- opcja "Wyjdź z aplikacji (tryb serwisowy)"
+- WYJDŹ
+- domek (kółeczko czy jak tam na danym sprzęcie wraca się do ekranu głównego)  
+
+Maleńki odtwarzacz muzyki w **trybie kiosku** dla dzieci (np. dla dziecka, które lubi muzykę, ale „grzebie” w ustawieniach tabletu).
+
+Dziecko widzi tylko: **Play/Pauza, Następny, Poprzedni, okładkę i głośność**. Nie ma ustawień Androida, internetu ani reklam.
+
+## Autorzy
+
+- **msoltysiak** - pomysł, projekt, testy
+- **Microsoft Copilot** (asystent AI) - współtworzenie kodu
+Podziękowania: https://buycoffee.to/panzaba
+Licencja: MIT
+
+## Funkcje
+
+- Duże przyciski, okładki z tagów MP3, pasek postępu
+- Lokalne pliki audio z folderu wskazanego przez rodzica (bez uprawnień do całej pamięci)
+- Menu rodzica otwierane **tajną sekwencją stuknięć w rogi ekranu** (do zmiany)
+- Ograniczenie maksymalnej głośności (także dla przycisków fizycznych)
+- Blokada: przypinanie ekranu + opcjonalna Osłona - konfigurowane kliknięciami, bez komputera
+- Brak zależności, brak uprawnienia INTERNET. APK ma rozmiar rzędu setek KB lub mniej
+
+## Wejście do menu rodzica
+
+Domyślna sekwencja (stuknięcia w rogi ekranu odtwarzacza):
+
+`↖ ↖ ↘ ↘ ↗ ↗ ↙ ↙`
+
+(lewy górny ×2, prawy dolny ×2, prawy górny ×2, lewy dolny ×2; przerwa między stuknięciami max. 4 s).
+**Zmień ją zaraz po instalacji**: Menu rodzica → Ustawienia blokady → Zmień sekwencję. Ponieważ kod jest publiczny, domyślna sekwencja nie jest tajemnicą.
+
+W menu rodzica: Folder z muzyką · Ustawienia blokady · Ograniczenie głośności · O aplikacji · Tryb serwisowy.
+
+## Blokada - bez komputera, same kliknięcia
+
+Kid Player **nie zastępuje ekranu startowego** tabletu. W menu rodzica → **Ustawienia blokady** są dwa kroki. Każdy przycisk otwiera właściwe miejsce w ustawieniach, a po powrocie do aplikacji pojawia się ✅:
+
+1. **Przypinanie ekranu** - włącz w ustawieniach Androida (nazwa zależy od producenta: „Przypinanie ekranu” / „Przypinanie okien”, zwykle w Zabezpieczeniach) oraz **pytanie o PIN przy odpinaniu**. Po uruchomieniu odtwarzacza Android poprosi o potwierdzenie przypięcia. Od tej chwili dziecko nie wyjdzie z aplikacji, a odpiąć ekran można tylko z PIN-em.
+2. **Osłona (zalecane)** - opcjonalna usługa dostępności. Jeśli dziecko jakimś sposobem otworzy inną aplikację (aparat, dyktafon, ustawienia), Osłona od razu przywróci odtwarzacz. Nie czyta ekranu ani wpisywanego tekstu - widzi tylko nazwę otwartej aplikacji. Android pokaże przy włączaniu standardowe ostrzeżenie (na Androidzie 13+ może trzeba wcześniej wejść w *Informacje o aplikacji → ⋮ → Zezwól na ustawienia z ograniczeniami*).
+
+### Uczciwie o ograniczeniach
+
+Zwykły Android nie pozwala aplikacji z Internetu na 100% szczelną blokadę. Przypięcie + PIN + Osłona to bardzo praktyczne zabezpieczenie na co dzień, ale nie „kajdanki”:
+
+- jeśli ktoś odrzuci okienko z prośbą o przypięcie, ekran zostaje nieprzypięty i działa tylko Osłona (cofa z innych aplikacji, ale nie jest to blokada systemowa),
+- po restarcie tabletu trzeba raz uruchomić odtwarzacz i potwierdzić przypięcie,
+- na części tabletów z ekranu blokady widać skrót do aparatu - najlepiej, by odpięcie wymagało PIN-u.
+
+> Opcja dla majsterkowiczów: aplikacja obsługuje też tryb „właściciela urządzenia” (pełna blokada) po jednorazowym ustawieniu z komputera przez `adb shell dpm set-device-owner pl.msoltysiak.kidplayer/.KioskAdmin`. Nie jest to potrzebne do normalnego użycia.
+
+## Pierwsze uruchomienie
+
+1. Skopiuj pliki MP3 do folderu na tablecie (np. `Muzyka/Dzieci`).
+2. Wejdź do menu rodzica → **Folder z muzyką** → wybierz folder.
+3. Zmień sekwencję wejścia i ustaw limit głośności.
+
+Odtwarzanie działa też przy wygaszonym ekranie; przy odtwarzaniu aplikacja trzyma ekran włączony.
+
+## Struktura
+
+```
+app/src/main/java/pl/msoltysiak/kidplayer/
+  MainActivity.java    ekran dziecka + odtwarzanie
+  ParentActivity.java  menu rodzica
+  Kiosk.java           logika blokady
+  GuardService.java    opcjonalna Osłona (usługa dostępności)
+  Library.java         skanowanie wybranego folderu
+  Corners.java         wykrywanie sekwencji w rogach
+  Prefs.java           ustawienia
+  KioskAdmin.java      opcjonalny tryb właściciela urządzenia
+```
+
